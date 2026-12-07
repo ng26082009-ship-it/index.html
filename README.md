@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="es" class="scroll-smooth">
 <head>
@@ -13,6 +12,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Tone.js para micro-sonidos interactivos opcionales -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
     
     <script>
         tailwind.config = {
@@ -44,13 +45,27 @@
         .animate-modal {
             animation: fadeInScale 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
+        /* Feedback táctil tipo App nativa en todos los botones y tarjetas interactivas */
+        button, .tap-card {
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            transition: transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+        }
+        button:active, .tap-card:active {
+            transform: scale(0.96);
+        }
+        /* Zoom táctil en imagen de producto */
+        .img-zoomed {
+            transform: scale(1.65) !important;
+            cursor: zoom-out !important;
+        }
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: #FAF7F2; }
         ::-webkit-scrollbar-thumb { background: #D6CCC2; border-radius: 9999px; }
         ::-webkit-scrollbar-thumb:hover { background: #881337; }
     </style>
 </head>
-<body class="bg-cream text-cocoa font-sans antialiased selection:bg-berry selection:text-white">
+<body class="bg-cream text-cocoa font-sans antialiased selection:bg-berry selection:text-white pb-20 lg:pb-0">
 
     <!-- Contenedor de Notificaciones Toast -->
     <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2.5 pointer-events-none"></div>
@@ -94,7 +109,7 @@
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                     <div class="rounded-2xl overflow-hidden border border-stone-200 bg-cream/50 flex flex-col justify-between">
                         <div>
-                            <img src="https://images.unsplash.com/photo-1535254973040-607b474cb50d?auto=format&fit=crop&w=700&q=85" alt="Pastel de Boda" class="w-full h-44 object-cover">
+                            <img src="https://images.unsplash.com/photo-1535254973040-607b474cb50d?auto=format&fit=crop&w=700&q=85" onerror="this.src='https://placehold.co/700x400/FAF7F2/881337?text=Pastel+de+Boda'" alt="Pastel de Boda" class="w-full h-44 object-cover">
                             <div class="p-4 space-y-2">
                                 <span class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-amber-100 text-gold">50 - 80 Invitados</span>
                                 <h4 class="font-serif text-xl font-bold text-cocoa">Paquete Petit Celebración</h4>
@@ -109,7 +124,7 @@
 
                     <div class="rounded-2xl overflow-hidden border-2 border-berry bg-rosePastel/15 flex flex-col justify-between">
                         <div>
-                            <img src="https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?auto=format&fit=crop&w=700&q=85" alt="Mesa de Postres Gala" class="w-full h-44 object-cover">
+                            <img src="https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?auto=format&fit=crop&w=700&q=85" onerror="this.src='https://placehold.co/700x400/FAF7F2/881337?text=Mesa+Imperial'" alt="Mesa de Postres Gala" class="w-full h-44 object-cover">
                             <div class="p-4 space-y-2">
                                 <span class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-berry text-white">100 - 150 Invitados</span>
                                 <h4 class="font-serif text-xl font-bold text-cocoa">Mesa Imperial Boutique</h4>
@@ -124,7 +139,7 @@
 
                     <div class="rounded-2xl overflow-hidden border border-stone-200 bg-cream/50 flex flex-col justify-between">
                         <div>
-                            <img src="https://images.unsplash.com/photo-1558326567-98ae2405596b?auto=format&fit=crop&w=700&q=85" alt="Regalos Corporativos" class="w-full h-44 object-cover">
+                            <img src="https://images.unsplash.com/photo-1558326567-98ae2405596b?auto=format&fit=crop&w=700&q=85" onerror="this.src='https://placehold.co/700x400/FAF7F2/881337?text=Regalos+VIP'" alt="Regalos Corporativos" class="w-full h-44 object-cover">
                             <div class="p-4 space-y-2">
                                 <span class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Corporativo / VIP</span>
                                 <h4 class="font-serif text-xl font-bold text-cocoa">Cajas de Regalo con Logo</h4>
@@ -408,12 +423,18 @@
             <nav class="hidden lg:flex items-center gap-7 text-xs font-bold uppercase tracking-wider text-stone-600">
                 <a href="#inicio" class="hover:text-berry transition-colors">Inicio</a>
                 <a href="#catalogo" class="hover:text-berry transition-colors">Colección</a>
+                <a href="#constructor" class="hover:text-berry transition-colors text-berry">Crea tu Pastel</a>
                 <a href="#galeria" class="hover:text-berry transition-colors">Galería Atelier</a>
                 <a href="#calidad" class="hover:text-berry transition-colors">Ingredientes</a>
                 <a href="#contacto" class="hover:text-berry transition-colors">Contacto</a>
             </nav>
 
             <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Botón de Sonido Táctil tipo App -->
+                <button onclick="toggleAppSound()" id="sound-toggle-btn" class="p-2.5 rounded-full bg-white border border-stone-200 text-cocoa hover:border-berry transition-colors" title="Activar/Desactivar sonido táctil">
+                    <i data-lucide="volume-2" class="w-4 h-4 text-berry"></i>
+                </button>
+
                 <button onclick="openModal('wishlist-modal')" class="relative p-2.5 rounded-full bg-white border border-stone-200 text-cocoa hover:border-berry hover:text-berry transition-colors" title="Mis Favoritos">
                     <i data-lucide="heart" class="w-4 h-4"></i>
                     <span id="wishlist-badge" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-gold text-white text-[10px] font-bold flex items-center justify-center">0</span>
@@ -439,11 +460,39 @@
         <div id="mobile-menu" class="hidden lg:hidden bg-white border-b border-stone-200 px-6 py-4 space-y-3 text-xs font-bold uppercase tracking-wider text-cocoa">
             <a href="#inicio" onclick="toggleMobileMenu()" class="block py-1.5 hover:text-berry">Inicio</a>
             <a href="#catalogo" onclick="toggleMobileMenu()" class="block py-1.5 hover:text-berry">Colección de Postres</a>
+            <a href="#constructor" onclick="toggleMobileMenu()" class="block py-1.5 text-berry">✨ Crea tu Pastel en Vivo</a>
             <a href="#galeria" onclick="toggleMobileMenu()" class="block py-1.5 hover:text-berry">Galería del Atelier</a>
             <a href="#calidad" onclick="toggleMobileMenu()" class="block py-1.5 hover:text-berry">Estándares de Calidad</a>
             <a href="#contacto" onclick="toggleMobileMenu()" class="block py-1.5 hover:text-berry">Ubicación y Redes</a>
         </div>
     </header>
+
+    <!-- ===================================================================== -->
+    <!-- BARRA DE NAVEGACIÓN INFERIOR TIPO APP (MÓVIL / TABLET)                -->
+    <!-- ===================================================================== -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-lg border-t border-stone-200 px-2 py-1.5 flex justify-around items-center shadow-[0_-8px_25px_rgba(39,23,20,0.08)]">
+        <a href="#inicio" onclick="triggerHaptic(15)" class="flex flex-col items-center justify-center py-1.5 px-3 rounded-2xl text-stone-600 hover:text-berry active:bg-sand">
+            <i data-lucide="home" class="w-5 h-5"></i>
+            <span class="text-[10px] font-bold mt-0.5">Inicio</span>
+        </a>
+        <a href="#catalogo" onclick="triggerHaptic(15)" class="flex flex-col items-center justify-center py-1.5 px-3 rounded-2xl text-stone-600 hover:text-berry active:bg-sand">
+            <i data-lucide="cake" class="w-5 h-5"></i>
+            <span class="text-[10px] font-bold mt-0.5">Carta</span>
+        </a>
+        <a href="#constructor" onclick="triggerHaptic(20)" class="flex flex-col items-center justify-center -mt-5 py-2.5 px-3.5 rounded-full bg-berry text-white shadow-lg shadow-berry/30">
+            <i data-lucide="wand-2" class="w-5 h-5"></i>
+            <span class="text-[9px] font-bold mt-0.5">Diseñar</span>
+        </a>
+        <button onclick="openModal('wishlist-modal')" class="relative flex flex-col items-center justify-center py-1.5 px-3 rounded-2xl text-stone-600 hover:text-berry active:bg-sand">
+            <i data-lucide="heart" class="w-5 h-5"></i>
+            <span class="text-[10px] font-bold mt-0.5">Favoritos</span>
+        </button>
+        <button onclick="openModal('cart-modal')" class="relative flex flex-col items-center justify-center py-1.5 px-3 rounded-2xl text-stone-600 hover:text-berry active:bg-sand">
+            <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+            <span id="mobile-nav-cart-badge" class="absolute top-1 right-2 w-4 h-4 rounded-full bg-berry text-white text-[9px] font-bold flex items-center justify-center">0</span>
+            <span class="text-[10px] font-bold mt-0.5">Bolsa</span>
+        </button>
+    </nav>
 
     <!-- ===================================================================== -->
     <!-- SECCIÓN 1: HERO EDITORIAL DE LUJO                                     -->
@@ -494,7 +543,7 @@
 
             <div class="lg:col-span-6 relative">
                 <div class="relative rounded-[2.5rem] overflow-hidden shadow-2xl border-4 border-white aspect-[4/3]">
-                    <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=1100&q=85" alt="Pastel Artesanal Dulce Encanto" class="w-full h-full object-cover">
+                    <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=1100&q=85" onerror="this.src='https://placehold.co/1100x800/FAF7F2/881337?text=Dulce+Encanto'" alt="Pastel Artesanal Dulce Encanto" class="w-full h-full object-cover">
                     <div class="absolute inset-0 bg-gradient-to-t from-cocoa/60 via-transparent to-transparent"></div>
                     <div class="absolute bottom-5 left-5 right-5 bg-white/95 backdrop-blur-md p-4 rounded-2xl flex items-center justify-between shadow-lg">
                         <div>
@@ -548,6 +597,149 @@
     </section>
 
     <!-- ===================================================================== -->
+    <!-- SECCIÓN INTERACTIVA TIPO APP: CONSTRUCTOR DE PASTEL EN VIVO           -->
+    <!-- ===================================================================== -->
+    <section id="constructor" class="py-16 bg-sand/60 border-b border-stone-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+            <div class="text-center max-w-2xl mx-auto">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-berry/10 text-berry text-xs font-bold uppercase tracking-wider">
+                    <i data-lucide="hand" class="w-3.5 h-3.5"></i> Experiencia Táctil Interactiva
+                </span>
+                <h2 class="font-serif text-3xl sm:text-5xl font-bold text-cocoa mt-2">Diseña tu Pastel en Vivo</h2>
+                <p class="text-xs sm:text-sm text-stone-600 mt-2">Toca cada capa para armar tu combinación favorita. Observa cómo cambia la vista previa y el precio al instante.</p>
+            </div>
+
+            <div class="bg-white rounded-[2rem] p-6 sm:p-10 shadow-xl border border-stone-200/80 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                
+                <!-- Vista Previa Interactiva SVG en Tiempo Real -->
+                <div class="lg:col-span-5 bg-cream rounded-3xl p-6 border border-stone-200/70 flex flex-col items-center justify-center text-center space-y-4">
+                    <div class="w-full flex justify-between items-center text-xs font-bold text-stone-400">
+                        <span>VISTA PREVIA EN VIVO</span>
+                        <span id="builder-portions-tag" class="px-2.5 py-1 rounded-full bg-white text-cocoa border border-stone-200">10 Porciones</span>
+                    </div>
+
+                    <!-- Pastel Vectorial Dinámico que cambia de color y toppings al tocar -->
+                    <div class="py-4">
+                        <svg id="live-cake-svg" class="w-64 h-56 drop-shadow-xl transition-all duration-300" viewBox="0 0 260 220">
+                            <!-- Base / Plato -->
+                            <ellipse cx="130" cy="195" rx="110" ry="16" fill="#E7E5E4"/>
+                            <ellipse cx="130" cy="191" rx="102" ry="12" fill="#FAFAF9"/>
+                            <!-- Bizcocho Inferior -->
+                            <rect id="svg-sponge-bottom" x="45" y="135" width="170" height="52" rx="10" fill="#4A2C2A"/>
+                            <!-- Capa de Relleno Central -->
+                            <rect id="svg-filling-layer" x="45" y="123" width="170" height="14" rx="5" fill="#BE123C"/>
+                            <!-- Bizcocho Superior -->
+                            <rect id="svg-sponge-top" x="45" y="75" width="170" height="50" rx="10" fill="#4A2C2A"/>
+                            <!-- Cobertura / Glaseado Drip -->
+                            <path id="svg-frosting-layer" d="M43 82 Q43 68 58 68 L202 68 Q217 68 217 82 L217 102 Q208 112 200 98 Q192 88 184 106 Q176 118 168 96 Q158 86 148 110 Q138 122 128 95 Q118 86 108 108 Q98 118 88 96 Q78 88 68 104 Q56 114 43 96 Z" fill="#FDF8F6"/>
+                            <!-- Toppings Dinámicos -->
+                            <g id="svg-toppings-group">
+                                <circle cx="95" cy="64" r="9" fill="#E11D48"/>
+                                <circle cx="130" cy="61" r="10" fill="#BE123C"/>
+                                <circle cx="165" cy="64" r="9" fill="#E11D48"/>
+                                <path d="M126 51 Q132 42 138 48" stroke="#15803D" stroke-width="3" fill="none" stroke-linecap="round"/>
+                            </g>
+                        </svg>
+                    </div>
+
+                    <div class="space-y-1">
+                        <h3 id="builder-summary-title" class="font-serif text-2xl font-bold text-cocoa">Cacao 70% • Frambuesa • Chantilly</h3>
+                        <p id="builder-summary-sub" class="text-xs text-stone-500">Decorado con Frutos Rojos Frescos</p>
+                    </div>
+
+                    <div class="w-full pt-3 border-t border-stone-200 flex items-center justify-between">
+                        <div class="text-left">
+                            <span class="text-[10px] uppercase font-bold text-stone-400 block">Total Personalizado</span>
+                            <span id="builder-price" class="text-2xl font-bold text-berry">$560 MXN</span>
+                        </div>
+                        <button onclick="addCustomBuiltCakeToCart()" class="px-5 py-3.5 rounded-2xl bg-berry text-white text-xs font-bold hover:bg-berryDark shadow-lg shadow-berry/20 flex items-center gap-2">
+                            <i data-lucide="shopping-bag" class="w-4 h-4"></i> Ordenar Diseño
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Controles Táctiles por Paso -->
+                <div class="lg:col-span-7 space-y-5">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-cocoa mb-2">1. Toca para elegir el Bizcocho Base:</label>
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <button type="button" onclick="updateCakeBuilder('sponge', 'Cacao Belga 70%', '#4A2C2A', 0, this)" class="b-sponge-btn p-3 rounded-2xl border-2 border-berry bg-rosePastel/25 text-left">
+                                <span class="w-4 h-4 rounded-full bg-[#4A2C2A] inline-block mb-1"></span>
+                                <p class="font-bold text-xs text-cocoa">Cacao 70%</p>
+                                <p class="text-[10px] text-stone-500">Intenso y húmedo</p>
+                            </button>
+                            <button type="button" onclick="updateCakeBuilder('sponge', 'Vainilla Papantla', '#F3D59B', 0, this)" class="b-sponge-btn p-3 rounded-2xl border border-stone-200 text-left hover:border-berry">
+                                <span class="w-4 h-4 rounded-full bg-[#F3D59B] border border-amber-300 inline-block mb-1"></span>
+                                <p class="font-bold text-xs text-cocoa">Vainilla</p>
+                                <p class="text-[10px] text-stone-500">Esponjoso clásico</p>
+                            </button>
+                            <button type="button" onclick="updateCakeBuilder('sponge', 'Red Velvet', '#991B1B', 30, this)" class="b-sponge-btn p-3 rounded-2xl border border-stone-200 text-left hover:border-berry">
+                                <span class="w-4 h-4 rounded-full bg-[#991B1B] inline-block mb-1"></span>
+                                <p class="font-bold text-xs text-cocoa">Red Velvet</p>
+                                <p class="text-[10px] text-berry font-semibold">+$30 MXN</p>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-cocoa mb-2">2. Toca el Relleno Central:</label>
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <button type="button" onclick="updateCakeBuilder('filling', 'Compota Frambuesa', '#BE123C', 0, this)" class="b-filling-btn p-3 rounded-2xl border-2 border-berry bg-rosePastel/25 text-left">
+                                <p class="font-bold text-xs text-cocoa">Frambuesa</p>
+                                <p class="text-[10px] text-stone-500">Acidez equilibrada</p>
+                            </button>
+                            <button type="button" onclick="updateCakeBuilder('filling', 'Praliné Pistache', '#65A30D', 50, this)" class="b-filling-btn p-3 rounded-2xl border border-stone-200 text-left hover:border-berry">
+                                <p class="font-bold text-xs text-cocoa">Pistache</p>
+                                <p class="text-[10px] text-berry font-semibold">+$50 MXN</p>
+                            </button>
+                            <button type="button" onclick="updateCakeBuilder('filling', 'Dulce de Leche', '#B45309', 20, this)" class="b-filling-btn p-3 rounded-2xl border border-stone-200 text-left hover:border-berry">
+                                <p class="font-bold text-xs text-cocoa">Dulce de Leche</p>
+                                <p class="text-[10px] text-berry font-semibold">+$20 MXN</p>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-cocoa mb-2">3. Toca la Cobertura Exterior:</label>
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <button type="button" onclick="updateCakeBuilder('frosting', 'Chantilly Vainilla', '#FDF8F6', 0, this)" class="b-frosting-btn p-3 rounded-2xl border-2 border-berry bg-rosePastel/25 text-left">
+                                <p class="font-bold text-xs text-cocoa">Chantilly</p>
+                                <p class="text-[10px] text-stone-500">Ligera y fresca</p>
+                            </button>
+                            <button type="button" onclick="updateCakeBuilder('frosting', 'Ganache Oscuro', '#291714', 40, this)" class="b-frosting-btn p-3 rounded-2xl border border-stone-200 text-left hover:border-berry">
+                                <p class="font-bold text-xs text-cocoa">Ganache 70%</p>
+                                <p class="text-[10px] text-berry font-semibold">+$40 MXN</p>
+                            </button>
+                            <button type="button" onclick="updateCakeBuilder('frosting', 'Buttercream Rosa', '#FBCFE8', 25, this)" class="b-frosting-btn p-3 rounded-2xl border border-stone-200 text-left hover:border-berry">
+                                <p class="font-bold text-xs text-cocoa">Buttercream</p>
+                                <p class="text-[10px] text-berry font-semibold">+$25 MXN</p>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-cocoa mb-2">4. Toca la Decoración Superior:</label>
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <button type="button" onclick="updateCakeBuilder('topping', 'Frutos Rojos Frescos', 'berries', 0, this)" class="b-topping-btn p-3 rounded-2xl border-2 border-berry bg-rosePastel/25 text-left">
+                                <p class="font-bold text-xs text-cocoa">🍓 Frutos Rojos</p>
+                                <p class="text-[10px] text-stone-500">Incluido</p>
+                            </button>
+                            <button type="button" onclick="updateCakeBuilder('topping', 'Macarons y Oro 24k', 'macarons', 65, this)" class="b-topping-btn p-3 rounded-2xl border border-stone-200 text-left hover:border-berry">
+                                <p class="font-bold text-xs text-cocoa">✨ Macarons</p>
+                                <p class="text-[10px] text-berry font-semibold">+$65 MXN</p>
+                            </button>
+                            <button type="button" onclick="updateCakeBuilder('topping', 'Trufas de Avellana', 'truffles', 45, this)" class="b-topping-btn p-3 rounded-2xl border border-stone-200 text-left hover:border-berry">
+                                <p class="font-bold text-xs text-cocoa">🍫 Trufas Belgas</p>
+                                <p class="text-[10px] text-berry font-semibold">+$45 MXN</p>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
     <!-- SECCIÓN 3: GALERÍA VISUAL DEL ATELIER (CON VISOR LIGHTBOX)            -->
     <!-- ===================================================================== -->
     <section id="galeria" class="py-16 bg-cream">
@@ -572,8 +764,23 @@
                 <span class="text-xs font-bold uppercase tracking-widest text-berry">Compromiso Explícito</span>
                 <h2 class="font-serif text-3xl sm:text-4xl font-bold text-cocoa">Ingredientes Reales, Etiquetado Claro</h2>
                 <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
-                    En <strong>Dulce Encanto</strong> cada postre incluye su ficha técnica completa con alérgenos, gramaje exacto, calorías y fecha de elaboración.
+                    En <strong>Dulce Encanto</strong> todo es transparente y fácil de entender: cada postre muestra exactamente qué contiene, cuántas porciones rinde y cómo conservarlo fresco en casa.
                 </p>
+
+                <div class="grid grid-cols-3 gap-2.5 pt-1">
+                    <div class="rounded-2xl overflow-hidden border border-stone-200 bg-cream">
+                        <img src="https://images.unsplash.com/photo-1511381939415-e44015466834?auto=format&fit=crop&w=400&q=80" onerror="this.src='https://placehold.co/400x300/FAF7F2/881337?text=Cacao+Belga'" alt="Cacao Belga" class="w-full h-24 object-cover">
+                        <p class="text-[11px] font-bold text-center text-cocoa py-1.5">Cacao 70%</p>
+                    </div>
+                    <div class="rounded-2xl overflow-hidden border border-stone-200 bg-cream">
+                        <img src="https://images.unsplash.com/photo-1464305795204-6f5bbfc7fb81?auto=format&fit=crop&w=400&q=80" onerror="this.src='https://placehold.co/400x300/FAF7F2/881337?text=Fruta+Fresca'" alt="Fruta Fresca" class="w-full h-24 object-cover">
+                        <p class="text-[11px] font-bold text-center text-cocoa py-1.5">Fruta del Día</p>
+                    </div>
+                    <div class="rounded-2xl overflow-hidden border border-stone-200 bg-cream">
+                        <img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=400&q=80" onerror="this.src='https://placehold.co/400x300/FAF7F2/881337?text=Horneado'" alt="Horneado Artesanal" class="w-full h-24 object-cover">
+                        <p class="text-[11px] font-bold text-center text-cocoa py-1.5">100% Artesanal</p>
+                    </div>
+                </div>
 
                 <div class="space-y-3 pt-2">
                     <div class="p-4 rounded-2xl bg-cream border border-stone-200/80 flex items-start gap-3.5">
@@ -961,6 +1168,110 @@
         let authMode = 'login';
         let currentUser = null;
         let userOrders = [];
+        let soundEnabled = true;
+
+        // Estado del Constructor Interactivo en Vivo
+        let cakeBuilderState = {
+            spongeName: 'Cacao Belga 70%',
+            spongePrice: 0,
+            fillingName: 'Compota Frambuesa',
+            fillingPrice: 0,
+            frostingName: 'Chantilly Vainilla',
+            frostingPrice: 0,
+            toppingName: 'Frutos Rojos Frescos',
+            toppingPrice: 0
+        };
+
+        function triggerHaptic(ms = 18) {
+            if (navigator.vibrate) {
+                try { navigator.vibrate(ms); } catch (e) {}
+            }
+            if (soundEnabled && window.Tone) {
+                try {
+                    if (Tone.context.state !== 'running') Tone.start();
+                    const synth = new Tone.Synth({
+                        oscillator: { type: 'sine' },
+                        envelope: { attack: 0.005, decay: 0.06, sustain: 0, release: 0.05 }
+                    }).toDestination();
+                    synth.volume.value = -18;
+                    synth.triggerAttackRelease('C6', '32n');
+                } catch (e) {}
+            }
+        }
+
+        function toggleAppSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('sound-toggle-btn');
+            btn.innerHTML = soundEnabled
+                ? `<i data-lucide="volume-2" class="w-4 h-4 text-berry"></i>`
+                : `<i data-lucide="volume-x" class="w-4 h-4 text-stone-400"></i>`;
+            lucide.createIcons();
+            showToast(soundEnabled ? 'Sonido interactivo activado' : 'Sonido interactivo silenciado');
+        }
+
+        function updateCakeBuilder(part, label, visualVal, extraPrice, btn) {
+            triggerHaptic(22);
+            const groupClass = `.b-${part}-btn`;
+            document.querySelectorAll(groupClass).forEach(b => {
+                b.classList.remove('border-2', 'border-berry', 'bg-rosePastel/25');
+                b.classList.add('border', 'border-stone-200');
+            });
+            btn.classList.remove('border', 'border-stone-200');
+            btn.classList.add('border-2', 'border-berry', 'bg-rosePastel/25');
+
+            if (part === 'sponge') {
+                cakeBuilderState.spongeName = label;
+                cakeBuilderState.spongePrice = extraPrice;
+                document.getElementById('svg-sponge-bottom').setAttribute('fill', visualVal);
+                document.getElementById('svg-sponge-top').setAttribute('fill', visualVal);
+            } else if (part === 'filling') {
+                cakeBuilderState.fillingName = label;
+                cakeBuilderState.fillingPrice = extraPrice;
+                document.getElementById('svg-filling-layer').setAttribute('fill', visualVal);
+            } else if (part === 'frosting') {
+                cakeBuilderState.frostingName = label;
+                cakeBuilderState.frostingPrice = extraPrice;
+                document.getElementById('svg-frosting-layer').setAttribute('fill', visualVal);
+            } else if (part === 'topping') {
+                cakeBuilderState.toppingName = label;
+                cakeBuilderState.toppingPrice = extraPrice;
+                const tGroup = document.getElementById('svg-toppings-group');
+                if (visualVal === 'berries') {
+                    tGroup.innerHTML = `<circle cx="95" cy="64" r="9" fill="#E11D48"/><circle cx="130" cy="61" r="10" fill="#BE123C"/><circle cx="165" cy="64" r="9" fill="#E11D48"/><path d="M126 51 Q132 42 138 48" stroke="#15803D" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+                } else if (visualVal === 'macarons') {
+                    tGroup.innerHTML = `<rect x="82" y="54" width="24" height="14" rx="7" fill="#F472B6"/><rect x="118" y="50" width="24" height="14" rx="7" fill="#A3E635"/><rect x="154" y="54" width="24" height="14" rx="7" fill="#FBBF24"/>`;
+                } else {
+                    tGroup.innerHTML = `<circle cx="95" cy="62" r="10" fill="#3E2723"/><circle cx="130" cy="59" r="11" fill="#4E342E"/><circle cx="165" cy="62" r="10" fill="#3E2723"/>`;
+                }
+            }
+
+            // Animación de rebote suave en el pastel SVG al tocar
+            const svgEl = document.getElementById('live-cake-svg');
+            svgEl.style.transform = 'scale(1.06)';
+            setTimeout(() => { svgEl.style.transform = 'scale(1)'; }, 180);
+
+            const total = 560 + cakeBuilderState.spongePrice + cakeBuilderState.fillingPrice + cakeBuilderState.frostingPrice + cakeBuilderState.toppingPrice;
+            document.getElementById('builder-summary-title').textContent = `${cakeBuilderState.spongeName} • ${cakeBuilderState.fillingName}`;
+            document.getElementById('builder-summary-sub').textContent = `Cobertura: ${cakeBuilderState.frostingName} • Top: ${cakeBuilderState.toppingName}`;
+            document.getElementById('builder-price').textContent = `$${total} MXN`;
+        }
+
+        function addCustomBuiltCakeToCart() {
+            triggerHaptic(30);
+            const total = 560 + cakeBuilderState.spongePrice + cakeBuilderState.fillingPrice + cakeBuilderState.frostingPrice + cakeBuilderState.toppingPrice;
+            const customDesc = `${cakeBuilderState.spongeName}, ${cakeBuilderState.fillingName}, ${cakeBuilderState.frostingName}, ${cakeBuilderState.toppingName}`;
+            cart.push({
+                id: Date.now(),
+                name: 'Pastel Diseñado a Medida',
+                price: total,
+                qty: 1,
+                image: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=600&q=80',
+                dedication: customDesc
+            });
+            updateCartUI();
+            showToast('¡Tu Pastel Diseñado a Medida se agregó a la bolsa!');
+            openModal('cart-modal');
+        }
 
         window.addEventListener('DOMContentLoaded', () => {
             applyFilters();
@@ -1008,7 +1319,7 @@
                     <div class="group bg-cream rounded-[1.75rem] overflow-hidden border border-stone-200/80 hover:border-berry/40 hover:shadow-xl transition-all duration-300 flex flex-col justify-between">
                         <div>
                             <div class="relative h-60 overflow-hidden bg-sand cursor-pointer" onclick="openProductDetail(${item.id})">
-                                <img src="${item.image}" alt="${item.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                <img src="${item.image}" onerror="this.src='https://placehold.co/800x600/FAF7F2/881337?text=Postre+Artesanal'" alt="${item.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                                 <span class="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-cocoa/85 backdrop-blur-sm text-amber-200 text-[10px] font-bold uppercase tracking-wider">${item.badge}</span>
                                 <span class="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-sm text-white text-[10px] font-semibold flex items-center gap-1">
                                     <i data-lucide="images" class="w-3 h-3"></i> ${item.gallery.length} fotos
@@ -1050,7 +1361,7 @@
             const grid = document.getElementById('atelier-gallery-grid');
             grid.innerHTML = atelierPhotos.map((photo, idx) => `
                 <div onclick="openLightbox(${idx})" class="group relative h-72 rounded-3xl overflow-hidden cursor-pointer shadow-md border border-stone-200">
-                    <img src="${photo.url}" alt="${photo.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    <img src="${photo.url}" onerror="this.src='https://placehold.co/800x600/FAF7F2/881337?text=Atelier'" alt="${photo.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                     <div class="absolute inset-0 bg-gradient-to-t from-cocoa/85 via-cocoa/20 to-transparent p-5 flex flex-col justify-end">
                         <span class="text-[10px] font-bold uppercase tracking-widest text-amber-300">${photo.tag}</span>
                         <h4 class="font-serif text-xl font-bold text-white">${photo.title}</h4>
@@ -1066,7 +1377,7 @@
         function openLightbox(idx) {
             const photo = atelierPhotos[idx];
             document.getElementById('lightbox-content').innerHTML = `
-                <img src="${photo.url}" alt="${photo.title}" class="w-full h-80 sm:h-96 object-cover">
+                <img src="${photo.url}" onerror="this.src='https://placehold.co/900x600/FAF7F2/881337?text=Atelier'" alt="${photo.title}" class="w-full h-80 sm:h-96 object-cover">
                 <div class="p-6 sm:p-8 space-y-2">
                     <span class="text-xs font-bold uppercase tracking-widest text-berry">${photo.tag}</span>
                     <h3 class="font-serif text-3xl font-bold text-cocoa">${photo.title}</h3>
@@ -1135,18 +1446,18 @@
                 <div class="grid grid-cols-1 lg:grid-cols-12 max-h-[90vh] overflow-y-auto">
                     
                     <div class="lg:col-span-6 bg-sand/60 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-stone-200">
-                        <div class="relative h-72 sm:h-96 lg:h-[430px] bg-cocoa overflow-hidden group">
-                            <img id="detail-main-img" src="${gallery[0].url}" alt="${product.name}" class="w-full h-full object-cover transition-all duration-500">
+                        <div id="detail-swipe-area" onclick="toggleImageZoom(event)" class="relative h-72 sm:h-96 lg:h-[430px] bg-cocoa overflow-hidden group cursor-zoom-in select-none">
+                            <img id="detail-main-img" src="${gallery[0].url}" onerror="this.src='https://placehold.co/1000x800/FAF7F2/881337?text=Vista+Postre'" alt="${product.name}" class="w-full h-full object-cover transition-transform duration-300">
                             
-                            <button type="button" onclick="stepDetailGallery(-1)" class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 text-cocoa flex items-center justify-center shadow-lg hover:bg-white transition-all" title="Foto anterior">
+                            <button type="button" onclick="event.stopPropagation(); stepDetailGallery(-1)" class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 text-cocoa flex items-center justify-center shadow-lg hover:bg-white transition-all" title="Foto anterior">
                                 <i data-lucide="chevron-left" class="w-5 h-5"></i>
                             </button>
-                            <button type="button" onclick="stepDetailGallery(1)" class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 text-cocoa flex items-center justify-center shadow-lg hover:bg-white transition-all" title="Siguiente foto">
+                            <button type="button" onclick="event.stopPropagation(); stepDetailGallery(1)" class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 text-cocoa flex items-center justify-center shadow-lg hover:bg-white transition-all" title="Siguiente foto">
                                 <i data-lucide="chevron-right" class="w-5 h-5"></i>
                             </button>
 
                             <span class="absolute top-4 left-4 px-3.5 py-1 rounded-full bg-cocoa/90 text-amber-200 text-xs font-bold tracking-wide shadow">${product.badge}</span>
-                            <span id="detail-photo-counter" class="absolute top-4 right-4 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md text-white text-xs font-semibold">1 / ${gallery.length}</span>
+                            <span id="detail-photo-counter" class="absolute top-4 right-4 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md text-white text-xs font-semibold">1 / ${gallery.length} • Toca para Zoom / Desliza</span>
 
                             <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-4">
                                 <p id="detail-img-caption" class="text-xs sm:text-sm text-white font-medium">${gallery[0].caption}</p>
@@ -1158,7 +1469,7 @@
                             <div class="flex gap-2.5 overflow-x-auto pb-1">
                                 ${gallery.map((imgObj, i) => `
                                     <button type="button" onclick="setDetailGalleryIndex(${i})" class="detail-thumb-btn relative w-20 h-16 rounded-2xl overflow-hidden border-2 ${i === 0 ? 'border-berry ring-2 ring-berry/20' : 'border-stone-200 opacity-70 hover:opacity-100'} shrink-0 transition-all">
-                                        <img src="${imgObj.url}" class="w-full h-full object-cover">
+                                        <img src="${imgObj.url}" onerror="this.src='https://placehold.co/200x160/FAF7F2/881337?text=Foto'" class="w-full h-full object-cover">
                                     </button>
                                 `).join('')}
                             </div>
@@ -1286,18 +1597,46 @@
                 </div>
             `;
             openModal('detail-modal');
+            initDetailSwipeGestures();
             lucide.createIcons();
+        }
+
+        function toggleImageZoom(e) {
+            const img = document.getElementById('detail-main-img');
+            if (!img) return;
+            triggerHaptic(12);
+            img.classList.toggle('img-zoomed');
+        }
+
+        function initDetailSwipeGestures() {
+            const area = document.getElementById('detail-swipe-area');
+            if (!area) return;
+            let touchStartX = 0;
+            area.addEventListener('touchstart', e => {
+                touchStartX = e.changedTouches[0].screenX;
+            }, { passive: true });
+            area.addEventListener('touchend', e => {
+                const touchEndX = e.changedTouches[0].screenX;
+                const diff = touchStartX - touchEndX;
+                if (Math.abs(diff) > 40) {
+                    triggerHaptic(18);
+                    stepDetailGallery(diff > 0 ? 1 : -1);
+                }
+            }, { passive: true });
         }
 
         function setDetailGalleryIndex(index) {
             if (!activeDetailProduct) return;
+            triggerHaptic(14);
             const gallery = activeDetailProduct.gallery;
             currentGalleryIndex = (index + gallery.length) % gallery.length;
             const item = gallery[currentGalleryIndex];
 
-            document.getElementById('detail-main-img').src = item.url;
+            const mainImg = document.getElementById('detail-main-img');
+            mainImg.classList.remove('img-zoomed');
+            mainImg.src = item.url;
             document.getElementById('detail-img-caption').textContent = item.caption;
-            document.getElementById('detail-photo-counter').textContent = `${currentGalleryIndex + 1} / ${gallery.length}`;
+            document.getElementById('detail-photo-counter').textContent = `${currentGalleryIndex + 1} / ${gallery.length} • Toca para Zoom`;
 
             document.querySelectorAll('.detail-thumb-btn').forEach((btn, idx) => {
                 if (idx === currentGalleryIndex) {
@@ -1416,6 +1755,7 @@
 
         function updateCartUI() {
             const badge = document.getElementById('cart-badge');
+            const mobileBadge = document.getElementById('mobile-nav-cart-badge');
             const container = document.getElementById('cart-items-container');
             const subtotalEl = document.getElementById('cart-subtotal');
             const discountRow = document.getElementById('discount-row');
@@ -1426,6 +1766,250 @@
 
             const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
             badge.textContent = totalItems;
+            if (mobileBadge) mobileBadge.textContent = totalItems;
 
             const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
-            const goal = 650
+            const goal = 650;
+            const progress = Math.min((subtotal / goal) * 100, 100);
+            document.getElementById('free-shipping-bar').style.width = `${progress}%`;
+
+            if (subtotal >= goal) {
+                document.getElementById('free-shipping-text').innerHTML = `<span class="text-emerald-700 font-bold">¡Felicidades! Tienes envío refrigerado GRATIS.</span>`;
+            } else {
+                const remaining = goal - subtotal;
+                document.getElementById('free-shipping-text').textContent = `Agrega $${remaining.toFixed(0)} MXN más para envío refrigerado GRATIS`;
+            }
+
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center py-12 space-y-3">
+                        <div class="w-16 h-16 rounded-full bg-sand text-berry flex items-center justify-center">
+                            <i data-lucide="shopping-bag" class="w-7 h-7"></i>
+                        </div>
+                        <p class="font-serif text-2xl font-bold text-cocoa">Tu bolsa está vacía</p>
+                        <p class="text-xs text-stone-500 max-w-xs">Explora nuestra colección de alta repostería y personaliza tu pedido.</p>
+                    </div>
+                `;
+                subtotalEl.textContent = '$0.00 MXN';
+                discountRow.classList.add('hidden');
+                shippingEl.textContent = '$0.00 MXN';
+                totalEl.textContent = '$0.00 MXN';
+                checkoutBtn.disabled = true;
+                checkoutBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                lucide.createIcons();
+                return;
+            }
+
+            checkoutBtn.disabled = false;
+            checkoutBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+
+            const discountAmount = discountApplied ? subtotal * 0.15 : 0;
+            const shipping = subtotal >= goal ? 0 : 85;
+            const total = subtotal - discountAmount + shipping;
+
+            if (discountApplied) {
+                discountRow.classList.remove('hidden');
+                discountEl.textContent = `-$${discountAmount.toFixed(2)} MXN`;
+            } else {
+                discountRow.classList.add('hidden');
+            }
+
+            container.innerHTML = cart.map((item, idx) => `
+                <div class="flex items-center gap-3.5 p-3.5 rounded-2xl border border-stone-200/80 bg-cream/60">
+                    <img src="${item.image}" alt="${item.name}" class="w-16 h-16 rounded-xl object-cover shrink-0">
+                    <div class="flex-1 min-w-0">
+                        <h4 class="font-bold text-xs text-cocoa truncate">${item.name}</h4>
+                        ${item.dedication ? `<p class="text-[11px] text-gold italic truncate mt-0.5">${item.dedication}</p>` : ''}
+                        <p class="text-xs text-berry font-bold mt-1">$${(item.price * item.qty).toFixed(2)} MXN</p>
+                    </div>
+                    <div class="flex items-center gap-2 bg-white border border-stone-200 rounded-xl p-1">
+                        <button onclick="updateQuantity(${idx}, -1)" class="w-6 h-6 flex items-center justify-center text-stone-600 hover:text-berry font-bold">-</button>
+                        <span class="text-xs font-bold w-4 text-center">${item.qty}</span>
+                        <button onclick="updateQuantity(${idx}, 1)" class="w-6 h-6 flex items-center justify-center text-stone-600 hover:text-berry font-bold">+</button>
+                    </div>
+                </div>
+            `).join('');
+
+            subtotalEl.textContent = `$${subtotal.toFixed(2)} MXN`;
+            shippingEl.textContent = shipping === 0 ? 'GRATIS' : `$${shipping.toFixed(2)} MXN`;
+            totalEl.textContent = `$${total.toFixed(2)} MXN`;
+            document.getElementById('confirm-pay-btn-text').textContent = `Confirmar y Pagar $${total.toFixed(2)} MXN`;
+
+            lucide.createIcons();
+        }
+
+        function goToCheckout() {
+            if (cart.length === 0) return;
+            document.getElementById('cart-step-items').classList.add('hidden');
+            document.getElementById('cart-step-payment').classList.remove('hidden');
+            document.getElementById('cart-drawer-title').textContent = 'Pago Seguro';
+        }
+
+        function backToCart() {
+            document.getElementById('cart-step-payment').classList.add('hidden');
+            document.getElementById('cart-step-items').classList.remove('hidden');
+            document.getElementById('cart-drawer-title').textContent = 'Tu Bolsa Boutique';
+        }
+
+        function selectPaymentMethod(method) {
+            selectedPayment = method;
+            document.querySelectorAll('.pay-method-btn').forEach(btn => {
+                btn.classList.remove('border-2', 'border-berry', 'bg-rosePastel/30');
+                btn.classList.add('border', 'border-stone-200');
+            });
+
+            const activeBtn = document.getElementById(`pay-tab-${method}`);
+            activeBtn.classList.remove('border', 'border-stone-200');
+            activeBtn.classList.add('border-2', 'border-berry', 'bg-rosePastel/30');
+
+            ['card', 'transfer', 'cash'].forEach(m => {
+                document.getElementById(`payment-fields-${m}`).classList.toggle('hidden', m !== method);
+            });
+        }
+
+        function processPayment(event) {
+            event.preventDefault();
+            const orderId = 'DE-' + Math.floor(100000 + Math.random() * 900000);
+            const address = document.getElementById('checkout-address').value;
+            const totalText = document.getElementById('cart-total').textContent;
+            const dateStr = new Date().toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' });
+            const methodNames = { card: 'Tarjeta Bancaria', transfer: 'Transferencia SPEI', cash: 'Pago Contra Entrega' };
+
+            userOrders.unshift({ id: orderId, date: dateStr, total: totalText, itemsCount: cart.reduce((s, i) => s + i.qty, 0) });
+            renderUserOrders();
+
+            document.getElementById('receipt-content').innerHTML = `
+                <div class="text-center border-b border-dashed border-stone-300 pb-4">
+                    <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 mb-2">
+                        <i data-lucide="check" class="w-5 h-5"></i>
+                    </span>
+                    <h4 class="font-serif text-2xl font-bold text-cocoa">Orden Confirmada</h4>
+                    <p class="text-stone-500">Folio de Seguimiento: <strong class="text-berry">${orderId}</strong></p>
+                </div>
+                <div class="space-y-1.5 text-stone-600">
+                    <p><strong>Fecha:</strong> ${dateStr}</p>
+                    <p><strong>Método de Pago:</strong> ${methodNames[selectedPayment]}</p>
+                    <p><strong>Entrega en:</strong> ${address}</p>
+                </div>
+                <div class="border-t border-b border-stone-100 py-3 space-y-1.5">
+                    ${cart.map(i => `<div class="flex justify-between"><span>${i.qty}x ${i.name}</span><span class="font-semibold">$${(i.price * i.qty).toFixed(2)}</span></div>`).join('')}
+                </div>
+                <div class="flex justify-between text-sm font-bold text-cocoa pt-1">
+                    <span>Total Pagado:</span>
+                    <span class="text-berry">${totalText}</span>
+                </div>
+            `;
+
+            cart = [];
+            discountApplied = false;
+            updateCartUI();
+
+            document.getElementById('cart-step-payment').classList.add('hidden');
+            document.getElementById('cart-step-receipt').classList.remove('hidden');
+            document.getElementById('cart-drawer-title').textContent = 'Comprobante Digital';
+            lucide.createIcons();
+            showToast(`¡Orden ${orderId} procesada con éxito!`);
+        }
+
+        function resetAfterOrder() {
+            document.getElementById('cart-step-receipt').classList.add('hidden');
+            document.getElementById('cart-step-items').classList.remove('hidden');
+            document.getElementById('cart-drawer-title').textContent = 'Tu Bolsa Boutique';
+            closeModal('cart-modal');
+        }
+
+        function switchAuthMode(mode) {
+            authMode = mode;
+            const tabLogin = document.getElementById('tab-login');
+            const tabRegister = document.getElementById('tab-register');
+            const fieldName = document.getElementById('field-name');
+            const title = document.getElementById('auth-title');
+            const submitBtn = document.getElementById('auth-submit-btn');
+
+            if (mode === 'login') {
+                tabLogin.classList.add('bg-white', 'text-cocoa', 'shadow-sm');
+                tabLogin.classList.remove('text-stone-500');
+                tabRegister.classList.remove('bg-white', 'text-cocoa', 'shadow-sm');
+                tabRegister.classList.add('text-stone-500');
+                fieldName.classList.add('hidden');
+                title.textContent = 'Acceso VIP Dulce Encanto';
+                submitBtn.textContent = 'Entrar a mi Cuenta';
+            } else {
+                tabRegister.classList.add('bg-white', 'text-cocoa', 'shadow-sm');
+                tabRegister.classList.remove('text-stone-500');
+                tabLogin.classList.remove('bg-white', 'text-cocoa', 'shadow-sm');
+                tabLogin.classList.add('text-stone-500');
+                fieldName.classList.remove('hidden');
+                title.textContent = 'Únete al Club Dulce Encanto';
+                submitBtn.textContent = 'Crear mi Cuenta VIP';
+            }
+        }
+
+        function handleAuthSubmit(event) {
+            event.preventDefault();
+            const email = document.getElementById('auth-email').value;
+            const nameInput = document.getElementById('auth-name').value;
+            const displayName = authMode === 'register' && nameInput.trim() !== '' ? nameInput.trim() : email.split('@')[0];
+
+            currentUser = { name: displayName, email };
+            document.getElementById('user-display-name').textContent = currentUser.name;
+            document.getElementById('profile-name').textContent = currentUser.name;
+            document.getElementById('profile-email').textContent = currentUser.email;
+            document.getElementById('profile-avatar').textContent = currentUser.name.charAt(0).toUpperCase();
+
+            renderUserOrders();
+            document.getElementById('auth-form-view').classList.add('hidden');
+            document.getElementById('auth-profile-view').classList.remove('hidden');
+
+            closeModal('auth-modal');
+            showToast(`Bienvenido(a) a Dulce Encanto VIP, ${currentUser.name}.`);
+        }
+
+        function renderUserOrders() {
+            const list = document.getElementById('user-orders-list');
+            if (userOrders.length === 0) return;
+            list.innerHTML = userOrders.map(o => `
+                <div class="p-3 rounded-xl bg-cream border border-stone-200 flex justify-between items-center">
+                    <div>
+                        <p class="font-bold text-cocoa">${o.id}</p>
+                        <p class="text-[11px] text-stone-500">${o.date} • ${o.itemsCount} art.</p>
+                    </div>
+                    <span class="font-bold text-berry">${o.total}</span>
+                </div>
+            `).join('');
+        }
+
+        function logoutUser() {
+            currentUser = null;
+            document.getElementById('user-display-name').textContent = 'Acceso VIP';
+            document.getElementById('auth-profile-view').classList.add('hidden');
+            document.getElementById('auth-form-view').classList.remove('hidden');
+            closeModal('auth-modal');
+            showToast('Sesión cerrada correctamente.');
+        }
+
+        function openModal(modalId) {
+            if (modalId === 'wishlist-modal') renderWishlistModal();
+            document.getElementById(modalId).classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            lucide.createIcons();
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'bg-cocoa text-cream px-5 py-3.5 rounded-2xl shadow-2xl text-xs font-medium flex items-center gap-3 border border-stone-700 pointer-events-auto animate-modal';
+            toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-goldLight shrink-0"></span><span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast_______
